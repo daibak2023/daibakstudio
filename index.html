@@ -48,7 +48,7 @@ a{color:var(--acc)}
 </head>
 <body>
 <header><h1>大發韓攝</h1><nav id="nav">
-<a href="#hours" data-p="hours">營業時間</a><a href="#prices" data-p="prices">價目表</a><a href="#notes" data-p="notes">證件照注意事項</a><a href="#address" data-p="address">地址</a><a href="#book" data-p="book">預約</a><a href="#lookup" data-p="lookup">查詢預約</a><a href="#adminpg" data-p="adminpg" id="navadm" class="hide">老闆後台</a>
+<a href="#hours" data-p="hours">營業時間</a><a href="#prices" data-p="prices">價目表</a><a href="#notes" data-p="notes">證件照注意事項</a><a href="#address" data-p="address">地址</a><a href="#book" data-p="book">預約</a><a href="#lookup" data-p="lookup">查詢預約</a><a href="#adminpg" data-p="adminpg" id="navadm" class="hide">後台管理</a>
 </nav></header>
 <main>
 
@@ -137,7 +137,7 @@ a{color:var(--acc)}
 <section class="page" id="book">
 <h2>線上預約</h2>
 <div class="card hide" id="mine"><h3>我的預約</h3><div id="mlist"></div>
-<p class="mute">預約時間前 1 小時內,無法在網路上更改或取消,請電話聯絡店家。需使用原本預約時的同一個瀏覽器與帳號才看得到。</p></div>
+<p class="mute">預約時間前 1 小時內,無法在網路上更改或取消,請電話聯絡店家：0952253583。需使用原本預約時的同一個瀏覽器與帳號才看得到。</p></div>
 <div class="card hide" id="chgbar"><p class="warn" id="chgtxt"></p><button class="mini" id="chgx">放棄更改</button></div>
 <div id="entries"></div>
 <div class="card" id="addbar"><button class="mini" id="addE">＋ 再新增一筆預約(最多 3 筆)</button>
@@ -159,7 +159,7 @@ a{color:var(--acc)}
 </section>
 
 <section class="page" id="adminpg">
-<div class="card hide" id="admin"><h3>老闆後台</h3>
+<div class="card hide" id="admin"><h3>後台管理</h3>
 <p class="warn" id="newb"></p>
 <p><b>調整哪一天:</b></p><input type="date" id="a_date">
 <label class="chk"><input type="checkbox" id="d_closed">這天沒有營業(客人會看到「這天沒有營業」)</label>
@@ -384,7 +384,7 @@ async function toggleBlock(date,k,t){
   try{await db.doc("days/"+date).set(dy);if($("a_date").value===date)loadAday();loadDays()}catch(e){$("dmsg").textContent="儲存失敗"}
 }
 
-/* ---- 老闆後台:調整某一天 ---- */
+/* ---- 後台管理:調整某一天 ---- */
 function fillDay(){$("d_closed").checked=aday.closed;$("d_note").value=aday.note;$("d_g").value=aday.g.join(",");$("d_h").value=aday.h.join(",");$("dmsg").textContent=""}
 async function loadAday(){
   aday=blankDay();
@@ -449,7 +449,7 @@ $("go").onclick=async()=>{
   const was=!!chg;
   const items=E.map(e=>({e,locks:locksOf(e),s:{n:planStr(e)}}));
   if(chg){
-    if(when(chg.v)-Date.now()<3600000){m.textContent="";showModal("距離原預約時間不到 1 小時,請電話聯絡店家更改。");endChange();return}
+    if(when(chg.v)-Date.now()<3600000){m.textContent="";showModal("距離原預約時間不到 1 小時,請電話聯絡店家更改：0952253583。");endChange();return}
     if(items[0].locks[0].id===chg.id){m.textContent="這是原本的時段,請選擇新的時段。";check();return}
   }
   const all=items.flatMap(it=>it.locks);let r=null;
@@ -501,7 +501,7 @@ async function loadMine(){
       const cx=document.createElement("button");cx.className="mini";cx.textContent="取消預約";let armed=false;
       cx.onclick=async()=>{
         if(!armed){armed=true;cx.textContent="確定取消?";return}
-        if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家。");loadMine();return}
+        if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家：0952253583。");loadMine();return}
         try{await release(uid,id,v)}catch(e){}
         loadMine();reloadAll()};
       bt.append(ch,cx);
@@ -510,7 +510,7 @@ async function loadMine(){
   });
 }
 function startChange(id,v){
-  if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家更改。");loadMine();return}
+  if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家更改：0952253583。");loadMine();return}
   chg={id,v};
   E.forEach(e=>e.el.remove());E=[];
   const e=addEntry();
@@ -608,7 +608,7 @@ $("q_go").onclick=async()=>{
     if(when(v)-now>=3600000){
       const ch=document.createElement("button");ch.className="mini";ch.textContent="更改預約資料";
       ch.onclick=async()=>{
-        if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家更改。");return}
+        if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家更改：0952253583。");return}
         const det=v.enc?await decDetails(n,p,v.enc):null;
         const bv={date:v.date,time:v.time,service:v.service,name:n.trim(),phone:p.trim(),adults:det?det.adults:1,infants:det?det.infants:0,kids:det?det.kids:0,note:det&&det.note?det.note:"",locks:v.locks,lk:x.id,at:v.at};
         location.hash="#book";setTimeout(()=>startChange(v.mainId,bv),80);
@@ -616,7 +616,7 @@ $("q_go").onclick=async()=>{
       const cx=document.createElement("button");cx.className="mini";cx.textContent="取消這筆預約";let armed=false;
       cx.onclick=async()=>{
         if(!armed){armed=true;cx.textContent="確定要取消嗎?";return}
-        if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家。");return}
+        if(when(v)-Date.now()<3600000){showModal("距離預約時間不到 1 小時,請電話聯絡店家：0952253583。");return}
         try{
           let u=null;try{const sn=await db.doc("slots/"+v.mainId).get();if(sn.exists)u=sn.data().uid}catch(e){}
           for(const l of (v.locks||[v.mainId]))await db.doc("slots/"+l).delete();
@@ -627,12 +627,12 @@ $("q_go").onclick=async()=>{
         }catch(e){showModal("取消失敗,請稍後再試或電話聯絡店家。");armed=false;cx.textContent="取消這筆預約"}
       };
       card.appendChild(ch);card.appendChild(cx);
-    }else{const m2=document.createElement("p");m2.className="mute";m2.textContent="預約時間前 1 小時內,請電話聯絡店家。";card.appendChild(m2)}
+    }else{const m2=document.createElement("p");m2.className="mute";m2.textContent="預約時間前 1 小時內,請電話聯絡店家：0952253583。";card.appendChild(m2)}
     box.appendChild(card);
   });
 };
 
-const loginErr=e=>{const c=(e&&(e.code||e.message))||"unknown";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;alert("登入失敗("+c+")。請把這串文字回報給開發者。")};
+const loginErr=e=>{const c=(e&&(e.code||e.message))||"unknown";if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;alert("登入失敗("+c+")。請關閉阻擋彈出式視窗設定。")};
 const signWith=async k=>{try{const pr=k==="g"?new firebase.auth.GoogleAuthProvider():new firebase.auth.FacebookAuthProvider(),u=auth.currentUser;try{await u.linkWithPopup(pr)}catch(e){if(e.code==="auth/credential-already-in-use"&&e.credential)await auth.signInWithCredential(e.credential);else throw e}location.reload()}catch(e){loginErr(e)}};
 $("lgg").onclick=e=>{e.preventDefault();signWith("g")};$("lgf").onclick=e=>{e.preventDefault();signWith("f")};
 $("lgo").onclick=async e=>{e.preventDefault();try{await auth.signOut()}catch(_){}location.reload()};
